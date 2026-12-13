@@ -1,0 +1,10 @@
+torch==2.11.0
+torchvision
+numpy
+pandas
+scikit-learn
+matplotlib
+pillow
+requests
+jupyter
+# CUDA build: pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
