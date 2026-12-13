@@ -61,6 +61,10 @@ def main():
     ap.add_argument("--cool", type=int, default=70)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--split", default="patient", choices=["patient", "image"],
+                    help="'image' = WRONG image-level train/val split, only for the leakage experiment")
+    ap.add_argument("--train-frac", type=float, default=1.0, help="keep this fraction of training PATIENTS")
+    ap.add_argument("--no-pretrain", action="store_true", help="random initialisation instead of ImageNet")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -71,15 +75,31 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     meta, cache = load_metadata(), load_cache()
+    if args.split == "image":
+        # Leakage experiment: same val size, but images (not patients) are assigned at random,
+        # so follow-up images of one patient land in both train and val.
+        trval = meta.index[meta.split != "test"].to_numpy()
+        n_val = int((meta.split == "val").sum())
+        val_idx = np.random.default_rng(args.seed).choice(trval, size=n_val, replace=False)
+        meta.loc[trval, "split"] = "train"
+        meta.loc[val_idx, "split"] = "val"
     tr, va = meta[meta.split == "train"], meta[meta.split == "val"]
+    if args.train_frac < 1.0:
+        pats = np.sort(tr["Patient ID"].unique())
+        keep = np.random.default_rng(args.seed).choice(pats, size=int(round(args.train_frac * len(pats))), replace=False)
+        tr = tr[tr["Patient ID"].isin(keep)]
     if args.limit:
         tr, va = tr.sample(args.limit, random_state=0), va.sample(args.limit // 4, random_state=0)
-    print(f"train {len(tr)} images, val {len(va)} images", flush=True)
+    tr_eval = tr.sample(min(10000, len(tr)), random_state=0)   # fixed train subset, scored without augmentation
+    print(f"train {len(tr)} images ({tr['Patient ID'].nunique()} patients), val {len(va)} images", flush=True)
     kw = dict(batch_size=args.batch, num_workers=args.workers, pin_memory=True, persistent_workers=args.workers > 0)
     tl = DataLoader(CXRDataset(tr, cache, train=True), shuffle=True, drop_last=True, **kw)
     vl = DataLoader(CXRDataset(va, cache, train=False), shuffle=False, **kw)
+    tel = DataLoader(CXRDataset(tr_eval, cache, train=False), shuffle=False, **kw)
+    if args.split == "image":
+        meta[["split"]].to_csv(out / "split.csv")
 
-    model = build(args.model).to(dev)
+    model = build(args.model, pretrained=not args.no_pretrain).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.epochs * len(tl), pct_start=0.1)
     scaler = torch.amp.GradScaler()
@@ -110,7 +130,12 @@ def main():
         y = meta.loc[rows, FINDINGS].to_numpy()
         per = {f: aucs(y[:, k], p[:, k]) for k, f in enumerate(FINDINGS)}
         mean_roc = float(np.mean([v[0] for v in per.values()]))
+        pt, rt = predict(model, tel, dev)
+        yt = meta.loc[rt, FINDINGS].to_numpy()
+        bce = lambda yy, pp: float(-np.mean(yy * np.log(np.clip(pp, 1e-7, 1)) + (1 - yy) * np.log(np.clip(1 - pp, 1e-7, 1))))
         rec = dict(epoch=ep, train_loss=float(np.mean(losses)), train_seconds=round(train_s, 1),
+                   train_eval_loss=round(bce(yt, pt), 5), val_loss=round(bce(y, p), 5),
+                   train_eval_roc_auc={f: round(aucs(yt[:, k], pt[:, k])[0], 4) for k, f in enumerate(FINDINGS)},
                    paused_seconds=round(paused, 1), train_images_per_s=round(len(tl) * args.batch / train_s, 1),
                    peak_gpu_mb=round(torch.cuda.max_memory_allocated() / 2**20),
                    val_roc_auc={f: round(v[0], 4) for f, v in per.items()},

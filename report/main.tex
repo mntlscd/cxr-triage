@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small}
+\setlength{\parskip}{3pt}
+
+\title{Chest X-Ray Finding Detection for Worklist Prioritisation\\\large ECE 6210 Machine Intelligence, Fall 2026, Final Project}
+\author{Emil Abasov \and Zakir Hasanov}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+
+\section{Problem}
+A clinic reads chest X-rays in order of acquisition. When staff are short, an image showing a pneumothorax
+can wait behind many normal studies. We build a model that scores each frontal chest X-ray for three findings
+(pneumonia, pneumothorax, cardiomegaly) so the review queue can be reordered: likely findings are read first.
+Every image is still read by a clinician; the model changes only the reading order. The engineering questions are
+(i) how much earlier positive images are reached when the queue is sorted by the model,
+(ii) at what false-alarm cost a given sensitivity is reached, and
+(iii) whether the model runs fast enough on a workstation without a GPU.
+
+\section{Data}
+We use NIH ChestX-ray14 [1]: 112{,}120 frontal chest X-rays from 30{,}805 patients, with 14 finding labels mined
+from radiology reports (several labels per image are possible) plus age, sex and view position (PA or AP).
+We keep three targets: pneumonia, pneumothorax and cardiomegaly. Each target is a binary label (present or not), so one image
+can be positive for several targets. The labels are text-mined, not read by a radiologist for this dataset, so some are wrong.
+The images (1024$\times$1024, 8-bit) are downloaded from Kaggle and stored at 256$\times$256 grayscale; a few RGBA files are converted
+to grayscale. The positives are rare (Table~\ref{tab:data}, Figure~\ref{fig:data}): an ``always negative'' rule is about 98\% accurate
+on pneumonia while missing every case, so accuracy is not used.
+
+\begin{table}[h]\centering\small
+%%DATATABLE%%
+\caption{Patient-disjoint splits. Positive images per finding (and percentage of the split).}\label{tab:data}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.48\linewidth]{../results/fig_data_counts.png}\hfill
+\includegraphics[width=0.5\linewidth]{../results/fig_samples.png}
+\caption{Left: prevalence of each finding per split. Right: one training image per finding and one without a finding (256$\times$256).}\label{fig:data}
+\end{figure}
+
+\section{Methods}
+\textbf{Trivial baselines.} Always negative (sensitivity 0) and a random ranking (ROC-AUC 0.5; PR-AUC equal to the prevalence).
+
+\textbf{Logistic regression baseline.} Each image is average-pooled to 32$\times$32 pixels (1{,}024 features),
+standardised with training-set statistics, and one $\ell_2$-regularised logistic regression is fitted per finding.
+The strength $C \in \{10^{-4},10^{-3},10^{-2},10^{-1}\}$ is chosen by validation ROC-AUC.
+
+\textbf{CNNs.} ResNet18 [2] and DenseNet121 [3], pretrained on ImageNet, with the final layer replaced by a
+3-output linear layer. Each output $z_k$ gives $p_k=\sigma(z_k)$, trained with the sum of binary cross-entropies
+$\mathcal{L}=-\frac{1}{3}\sum_{k}\left[y_k\log p_k+(1-y_k)\log(1-p_k)\right]$ (the three findings are not exclusive, so
+a softmax would be wrong). The grayscale image is repeated on 3 channels and normalised with ImageNet statistics.
+Training: AdamW (learning rate %%LR%%, weight decay $10^{-4}$, one-cycle schedule), batch 32, %%EPOCHS%% epochs, mixed precision,
+random 224$\times$224 crops of the 256$\times$256 image and $\pm10\%$ brightness/contrast jitter.
+We do not flip images horizontally: a flip moves the heart to the right side of the chest, which matters for cardiomegaly.
+The checkpoint with the best mean validation ROC-AUC is kept.
+
+\section{Validation procedure}
+Follow-up images of the same patient look alike (up to 184 images for one patient), so an image-level split would
+leak patients into the test set and inflate the scores. The official NIH \texttt{test\_list.txt} is our test set; we checked
+that it shares no patient with \texttt{train\_val\_list.txt}. The official train/val list is split \emph{by patient}
+(12.5\% of patients, fixed seed) into training and validation. Model choice (logistic $C$, CNN epoch) and the decision thresholds
+use the validation split only. The test list is scored once, after all choices are fixed.
+
+Metrics per finding: ROC-AUC and PR-AUC (threshold-free; PR-AUC is more informative for rare positives), with 95\%
+confidence intervals from 1{,}000 bootstrap resamples \emph{of patients}. For a triage aid a missed finding costs more than a false
+alarm, so each finding's threshold is the one that reaches sensitivity $\geq 0.80$ on validation; on test we report the
+sensitivity, false-alarm rate and precision at that fixed threshold. The test list is more positive-rich than training
+(pneumothorax 10.4\% vs 3.1\%), so precision and PR-AUC on test are not comparable to validation values, while sensitivity
+and false-alarm rate do not depend on prevalence.
+
+\section{Results}
+%%RESULTS%%
+
+\section{Computation, memory and latency}
+%%COMPUTE%%
+
+\section{Limitations and next steps}
+%%LIMITS%%
+
+\section*{Contributions}
+Both team members worked jointly on all parts of the project: problem definition, data pipeline, models, experiments, report and presentation.
+
+\section*{References}
+\small
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item X.~Wang, Y.~Peng, L.~Lu, Z.~Lu, M.~Bagheri, R.~M.~Summers, ``ChestX-ray8: Hospital-scale chest X-ray database and benchmarks on weakly-supervised classification and localization of common thorax diseases,'' \emph{CVPR}, 2017.
+\item K.~He, X.~Zhang, S.~Ren, J.~Sun, ``Deep residual learning for image recognition,'' \emph{CVPR}, 2016.
+\item G.~Huang, Z.~Liu, L.~van~der~Maaten, K.~Q.~Weinberger, ``Densely connected convolutional networks,'' \emph{CVPR}, 2017.
+\item NIH ChestX-ray14 on Kaggle: \url{https://www.kaggle.com/datasets/nih-chest-xrays/data}
+\end{enumerate}
+
+\section*{AI use disclosure}
+%%AI%%
+
+\end{document}

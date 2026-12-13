@@ -66,10 +66,22 @@ def main():
             roc, pr = aucs(yt, pt)
             roc_ci, pr_ci = bootstrap_auc_ci(yt, pt, g)
             thr = float(threshold_for_sensitivity(yv, pv, TARGET_SENS))
+            order = np.argsort(-pt)
+            found = np.cumsum(yt[order]) / yt.sum()
             out[name][f] = dict(test_roc_auc=roc, roc_ci95=roc_ci, test_pr_auc=pr, pr_ci95=pr_ci,
                                 test_prevalence=float(yt.mean()), threshold_from_val=thr,
                                 val_sensitivity=at_threshold(yv, pv, thr)["sensitivity"],
-                                test=at_threshold(yt, pt, thr))
+                                test=at_threshold(yt, pt, thr),
+                                val_brier=float(np.mean((pv - yv) ** 2)), test_brier=float(np.mean((pt - yt) ** 2)),
+                                found_in_top10pct=float(found[int(0.1 * len(yt)) - 1]),
+                                found_in_top20pct=float(found[int(0.2 * len(yt)) - 1]))
+        # one queue for all three findings: sort by the largest of the 3 scores; positive = any of the 3 findings
+        yt_any = meta.loc[d["test"]["rows"], FINDINGS].to_numpy().max(1)
+        order = np.argsort(-d["test"]["p"].max(1))
+        found = np.cumsum(yt_any[order]) / yt_any.sum()
+        out[name]["any_finding_queue"] = dict(prevalence=float(yt_any.mean()),
+                                              found_in_top10pct=float(found[int(0.1 * len(found)) - 1]),
+                                              found_in_top20pct=float(found[int(0.2 * len(found)) - 1]))
     (RES / "metrics.json").write_text(json.dumps(out, indent=1))
 
     lines = [f"Threshold per finding chosen on validation for sensitivity >= {TARGET_SENS}; test list scored once.", "",
@@ -77,6 +89,8 @@ def main():
              "|---|---|---|---|---|---|---|---|"]
     for name, r in out.items():
         for f, v in r.items():
+            if f not in FINDINGS:
+                continue
             t = v["test"]
             lines.append(f"| {name} | {f} | {v['test_roc_auc']:.3f} [{v['roc_ci95'][0]:.3f}, {v['roc_ci95'][1]:.3f}] | "
                          f"{v['test_pr_auc']:.3f} [{v['pr_ci95'][0]:.3f}, {v['pr_ci95'][1]:.3f}] | {v['test_prevalence']:.3f} | "
@@ -123,6 +137,22 @@ def main():
         ax.set(title=f, xlabel="Share of test worklist read", ylabel="Share of positive images found")
         ax.legend(fontsize=8, loc="lower right")
     fig.tight_layout(); fig.savefig(RES / "fig_worklist_test.png", dpi=150); plt.close(fig)
+
+    # Reliability diagrams (10 equal-count bins) on validation and on test, per finding
+    fig, axs = plt.subplots(2, 3, figsize=(13, 8))
+    for row, split in enumerate(("val", "test")):
+        for k, f in enumerate(FINDINGS):
+            ax = axs[row, k]
+            for name, d in preds.items():
+                y = meta.loc[d[split]["rows"], f].to_numpy(); p = d[split]["p"][:, k]
+                bins = np.array_split(np.argsort(p), 10)
+                ax.plot([p[b].mean() for b in bins], [y[b].mean() for b in bins], "o-", ms=3,
+                        label=f"{name} (Brier {np.mean((p - y) ** 2):.4f})")
+            lim = ax.get_xlim()[1]
+            ax.plot([0, lim], [0, lim], ls=":", c="grey", label="perfect calibration")
+            ax.set(title=f"{f}, {split}", xlabel="Mean predicted probability (bin)", ylabel="Observed positive rate (bin)")
+            ax.legend(fontsize=7, loc="upper left")
+    fig.tight_layout(); fig.savefig(RES / "fig_calibration.png", dpi=150); plt.close(fig)
 
 
 if __name__ == "__main__":
