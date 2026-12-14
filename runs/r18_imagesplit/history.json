@@ -1,0 +1,210 @@
+[
+ {
+  "epoch": 0,
+  "train_loss": 0.12237480604018884,
+  "train_seconds": 134.0,
+  "train_eval_loss": 0.08269,
+  "val_loss": 0.07983,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.6849,
+   "Pneumothorax": 0.7908,
+   "Cardiomegaly": 0.8954
+  },
+  "paused_seconds": 108.2,
+  "train_images_per_s": 564.6,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6298,
+   "Pneumothorax": 0.7914,
+   "Cardiomegaly": 0.8904
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.0146,
+   "Pneumothorax": 0.1298,
+   "Cardiomegaly": 0.2622
+  },
+  "val_mean_roc_auc": 0.7705
+ },
+ {
+  "epoch": 1,
+  "train_loss": 0.08175451600058997,
+  "train_seconds": 98.4,
+  "train_eval_loss": 0.08405,
+  "val_loss": 0.08067,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.7328,
+   "Pneumothorax": 0.8182,
+   "Cardiomegaly": 0.9186
+  },
+  "paused_seconds": 108.2,
+  "train_images_per_s": 768.5,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6312,
+   "Pneumothorax": 0.8045,
+   "Cardiomegaly": 0.9008
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.017,
+   "Pneumothorax": 0.1539,
+   "Cardiomegaly": 0.2708
+  },
+  "val_mean_roc_auc": 0.7788
+ },
+ {
+  "epoch": 2,
+  "train_loss": 0.07854868301116372,
+  "train_seconds": 100.1,
+  "train_eval_loss": 0.07739,
+  "val_loss": 0.07774,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.7773,
+   "Pneumothorax": 0.8546,
+   "Cardiomegaly": 0.9248
+  },
+  "paused_seconds": 118.6,
+  "train_images_per_s": 756.0,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6612,
+   "Pneumothorax": 0.8122,
+   "Cardiomegaly": 0.894
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.017,
+   "Pneumothorax": 0.1772,
+   "Cardiomegaly": 0.3132
+  },
+  "val_mean_roc_auc": 0.7891
+ },
+ {
+  "epoch": 3,
+  "train_loss": 0.07514457606124281,
+  "train_seconds": 101.2,
+  "train_eval_loss": 0.0697,
+  "val_loss": 0.07342,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.7817,
+   "Pneumothorax": 0.887,
+   "Cardiomegaly": 0.9483
+  },
+  "paused_seconds": 118.3,
+  "train_images_per_s": 747.2,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6666,
+   "Pneumothorax": 0.8382,
+   "Cardiomegaly": 0.9127
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.0187,
+   "Pneumothorax": 0.2335,
+   "Cardiomegaly": 0.3206
+  },
+  "val_mean_roc_auc": 0.8058
+ },
+ {
+  "epoch": 4,
+  "train_loss": 0.07050246768276476,
+  "train_seconds": 100.5,
+  "train_eval_loss": 0.0671,
+  "val_loss": 0.07501,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.8045,
+   "Pneumothorax": 0.9049,
+   "Cardiomegaly": 0.9508
+  },
+  "paused_seconds": 123.4,
+  "train_images_per_s": 752.6,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6594,
+   "Pneumothorax": 0.8257,
+   "Cardiomegaly": 0.9029
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.0186,
+   "Pneumothorax": 0.2375,
+   "Cardiomegaly": 0.3239
+  },
+  "val_mean_roc_auc": 0.796
+ },
+ {
+  "epoch": 5,
+  "train_loss": 0.06479901397701623,
+  "train_seconds": 102.8,
+  "train_eval_loss": 0.05848,
+  "val_loss": 0.07486,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.848,
+   "Pneumothorax": 0.9418,
+   "Cardiomegaly": 0.9613
+  },
+  "paused_seconds": 128.4,
+  "train_images_per_s": 735.9,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6472,
+   "Pneumothorax": 0.8513,
+   "Cardiomegaly": 0.9074
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.0176,
+   "Pneumothorax": 0.2792,
+   "Cardiomegaly": 0.322
+  },
+  "val_mean_roc_auc": 0.802
+ },
+ {
+  "epoch": 6,
+  "train_loss": 0.057971242277500064,
+  "train_seconds": 101.0,
+  "train_eval_loss": 0.05356,
+  "val_loss": 0.07678,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.8744,
+   "Pneumothorax": 0.9539,
+   "Cardiomegaly": 0.9699
+  },
+  "paused_seconds": 123.3,
+  "train_images_per_s": 748.8,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6549,
+   "Pneumothorax": 0.8494,
+   "Cardiomegaly": 0.9061
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.018,
+   "Pneumothorax": 0.2917,
+   "Cardiomegaly": 0.3118
+  },
+  "val_mean_roc_auc": 0.8035
+ },
+ {
+  "epoch": 7,
+  "train_loss": 0.05357876087912373,
+  "train_seconds": 100.2,
+  "train_eval_loss": 0.0524,
+  "val_loss": 0.07804,
+  "train_eval_roc_auc": {
+   "Pneumonia": 0.8815,
+   "Pneumothorax": 0.9569,
+   "Cardiomegaly": 0.9716
+  },
+  "paused_seconds": 123.3,
+  "train_images_per_s": 754.6,
+  "peak_gpu_mb": 608,
+  "val_roc_auc": {
+   "Pneumonia": 0.6548,
+   "Pneumothorax": 0.8475,
+   "Cardiomegaly": 0.9038
+  },
+  "val_pr_auc": {
+   "Pneumonia": 0.0176,
+   "Pneumothorax": 0.2894,
+   "Cardiomegaly": 0.3092
+  },
+  "val_mean_roc_auc": 0.802
+ }
+]

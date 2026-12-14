@@ -4,3 +4,4 @@ runs/*/*.pt
 runs/*/test_pred.npz
 __pycache__/
 *.log
+logs/*.err

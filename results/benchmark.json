@@ -1,0 +1,36 @@
+{
+ "machine": {
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "torch_threads": 14,
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "torch": "2.11.0+cu128"
+ },
+ "resnet18": {
+  "params_millions": 11.18,
+  "weights_fp32_mb": 44.8,
+  "cpu_batch1_ms_median": 29.2,
+  "cpu_batch1_ms_p90": 30.2,
+  "cpu_1thread_batch1_ms_median": 112.5,
+  "gpu_batch1_ms_median": 3.91,
+  "gpu_fp16_batch64_images_per_s": 3105,
+  "train_seconds_per_epoch_median": 100.9,
+  "train_peak_gpu_mb": 607,
+  "epochs": 8
+ },
+ "densenet121": {
+  "params_millions": 6.96,
+  "weights_fp32_mb": 28.4,
+  "cpu_batch1_ms_median": 97.2,
+  "cpu_batch1_ms_p90": 98.4,
+  "cpu_1thread_batch1_ms_median": 181.2,
+  "gpu_batch1_ms_median": 31.28,
+  "gpu_fp16_batch64_images_per_s": 989,
+  "train_seconds_per_epoch_median": 368.45,
+  "train_peak_gpu_mb": 2193,
+  "epochs": 8
+ },
+ "logreg": {
+  "params_millions": 0.0031,
+  "note": "32x32 pixels -> 3 logistic regressions"
+ }
+}

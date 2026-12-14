@@ -1,0 +1,338 @@
+{
+ "curve_resnet18": [
+  {
+   "epoch": 0,
+   "train_eval_loss": 0.0837,
+   "val_loss": 0.08017,
+   "train_eval_mean_auc": 0.7958999999999999,
+   "val_mean_auc": 0.782
+  },
+  {
+   "epoch": 1,
+   "train_eval_loss": 0.08063,
+   "val_loss": 0.07814,
+   "train_eval_mean_auc": 0.8139666666666666,
+   "val_mean_auc": 0.7879
+  },
+  {
+   "epoch": 2,
+   "train_eval_loss": 0.07473,
+   "val_loss": 0.07722,
+   "train_eval_mean_auc": 0.8459666666666666,
+   "val_mean_auc": 0.8108
+  },
+  {
+   "epoch": 3,
+   "train_eval_loss": 0.06947,
+   "val_loss": 0.07492,
+   "train_eval_mean_auc": 0.8645333333333335,
+   "val_mean_auc": 0.8177
+  },
+  {
+   "epoch": 4,
+   "train_eval_loss": 0.06349,
+   "val_loss": 0.07505,
+   "train_eval_mean_auc": 0.8955000000000001,
+   "val_mean_auc": 0.8159
+  },
+  {
+   "epoch": 5,
+   "train_eval_loss": 0.05711,
+   "val_loss": 0.07707,
+   "train_eval_mean_auc": 0.9184666666666667,
+   "val_mean_auc": 0.8141
+  },
+  {
+   "epoch": 6,
+   "train_eval_loss": 0.05237,
+   "val_loss": 0.07989,
+   "train_eval_mean_auc": 0.9344666666666667,
+   "val_mean_auc": 0.8169
+  },
+  {
+   "epoch": 7,
+   "train_eval_loss": 0.05118,
+   "val_loss": 0.08162,
+   "train_eval_mean_auc": 0.9369,
+   "val_mean_auc": 0.814
+  }
+ ],
+ "curve_densenet121": [
+  {
+   "epoch": 0,
+   "train_eval_loss": 0.08235,
+   "val_loss": 0.07957,
+   "train_eval_mean_auc": 0.8003,
+   "val_mean_auc": 0.7864
+  },
+  {
+   "epoch": 1,
+   "train_eval_loss": 0.07755,
+   "val_loss": 0.07937,
+   "train_eval_mean_auc": 0.8334333333333334,
+   "val_mean_auc": 0.7909
+  },
+  {
+   "epoch": 2,
+   "train_eval_loss": 0.07445,
+   "val_loss": 0.07708,
+   "train_eval_mean_auc": 0.8539333333333333,
+   "val_mean_auc": 0.8005
+  },
+  {
+   "epoch": 3,
+   "train_eval_loss": 0.0695,
+   "val_loss": 0.07393,
+   "train_eval_mean_auc": 0.8780333333333333,
+   "val_mean_auc": 0.8228
+  },
+  {
+   "epoch": 4,
+   "train_eval_loss": 0.06208,
+   "val_loss": 0.07608,
+   "train_eval_mean_auc": 0.9042,
+   "val_mean_auc": 0.816
+  },
+  {
+   "epoch": 5,
+   "train_eval_loss": 0.053,
+   "val_loss": 0.07741,
+   "train_eval_mean_auc": 0.9300666666666667,
+   "val_mean_auc": 0.8069
+  },
+  {
+   "epoch": 6,
+   "train_eval_loss": 0.0437,
+   "val_loss": 0.08177,
+   "train_eval_mean_auc": 0.949,
+   "val_mean_auc": 0.8118
+  },
+  {
+   "epoch": 7,
+   "train_eval_loss": 0.0418,
+   "val_loss": 0.08502,
+   "train_eval_mean_auc": 0.953,
+   "val_mean_auc": 0.8083
+  }
+ ],
+ "curve_r18_scratch": [
+  {
+   "epoch": 0,
+   "train_eval_loss": 0.09705,
+   "val_loss": 0.09322,
+   "train_eval_mean_auc": 0.6354666666666667,
+   "val_mean_auc": 0.6396
+  },
+  {
+   "epoch": 1,
+   "train_eval_loss": 0.09174,
+   "val_loss": 0.08732,
+   "train_eval_mean_auc": 0.7056,
+   "val_mean_auc": 0.7068
+  },
+  {
+   "epoch": 2,
+   "train_eval_loss": 0.09101,
+   "val_loss": 0.08838,
+   "train_eval_mean_auc": 0.7396333333333334,
+   "val_mean_auc": 0.7341
+  },
+  {
+   "epoch": 3,
+   "train_eval_loss": 0.08466,
+   "val_loss": 0.08178,
+   "train_eval_mean_auc": 0.7688666666666667,
+   "val_mean_auc": 0.7528
+  },
+  {
+   "epoch": 4,
+   "train_eval_loss": 0.08132,
+   "val_loss": 0.08099,
+   "train_eval_mean_auc": 0.8040666666666666,
+   "val_mean_auc": 0.7661
+  },
+  {
+   "epoch": 5,
+   "train_eval_loss": 0.07823,
+   "val_loss": 0.07958,
+   "train_eval_mean_auc": 0.8179,
+   "val_mean_auc": 0.7764
+  },
+  {
+   "epoch": 6,
+   "train_eval_loss": 0.07632,
+   "val_loss": 0.07888,
+   "train_eval_mean_auc": 0.8315,
+   "val_mean_auc": 0.7856
+  },
+  {
+   "epoch": 7,
+   "train_eval_loss": 0.07586,
+   "val_loss": 0.07884,
+   "train_eval_mean_auc": 0.8342,
+   "val_mean_auc": 0.7858
+  }
+ ],
+ "datasize": {
+  "0.1": {
+   "val": {
+    "Pneumonia": 0.6015,
+    "Pneumothorax": 0.7594,
+    "Cardiomegaly": 0.8534
+   },
+   "train_eval": {
+    "Pneumonia": 0.7924,
+    "Pneumothorax": 0.9339,
+    "Cardiomegaly": 0.9583
+   }
+  },
+  "0.25": {
+   "val": {
+    "Pneumonia": 0.6618,
+    "Pneumothorax": 0.7584,
+    "Cardiomegaly": 0.8854
+   },
+   "train_eval": {
+    "Pneumonia": 0.6551,
+    "Pneumothorax": 0.8606,
+    "Cardiomegaly": 0.9316
+   }
+  },
+  "0.5": {
+   "val": {
+    "Pneumonia": 0.6728,
+    "Pneumothorax": 0.8136,
+    "Cardiomegaly": 0.9102
+   },
+   "train_eval": {
+    "Pneumonia": 0.7338,
+    "Pneumothorax": 0.8992,
+    "Cardiomegaly": 0.9508
+   }
+  },
+  "1.0": {
+   "val": {
+    "Pneumonia": 0.7117,
+    "Pneumothorax": 0.8236,
+    "Cardiomegaly": 0.9176
+   },
+   "train_eval": {
+    "Pneumonia": 0.7534,
+    "Pneumothorax": 0.8868,
+    "Cardiomegaly": 0.9534
+   }
+  }
+ },
+ "init_ImageNet": {
+  "val": {
+   "Pneumonia": 0.7117,
+   "Pneumothorax": 0.8236,
+   "Cardiomegaly": 0.9176
+  },
+  "test": {
+   "Pneumonia": 0.6384984841076851,
+   "Pneumothorax": 0.8347735596053188,
+   "Cardiomegaly": 0.8885385011069872
+  }
+ },
+ "init_Random": {
+  "val": {
+   "Pneumonia": 0.6907,
+   "Pneumothorax": 0.7583,
+   "Cardiomegaly": 0.9083
+  },
+  "test": {
+   "Pneumonia": 0.6253411432278091,
+   "Pneumothorax": 0.7655185721942727,
+   "Cardiomegaly": 0.8787297959908483
+  }
+ },
+ "leak_resnet18": {
+  "val": {
+   "Pneumonia": 0.7117,
+   "Pneumothorax": 0.8236,
+   "Cardiomegaly": 0.9176
+  },
+  "test": {
+   "Pneumonia": 0.6384984841076851,
+   "Pneumothorax": 0.8347735596053188,
+   "Cardiomegaly": 0.8885385011069872
+  }
+ },
+ "leak_r18_imagesplit": {
+  "val": {
+   "Pneumonia": 0.6666,
+   "Pneumothorax": 0.8382,
+   "Cardiomegaly": 0.9127
+  },
+  "test": {
+   "Pneumonia": 0.6506567067846569,
+   "Pneumothorax": 0.847479848796737,
+   "Cardiomegaly": 0.896009334780559
+  }
+ },
+ "seeds": {
+  "resnet18": {
+   "val": {
+    "Pneumonia": 0.7117,
+    "Pneumothorax": 0.8236,
+    "Cardiomegaly": 0.9176
+   },
+   "test": {
+    "Pneumonia": 0.6384984841076851,
+    "Pneumothorax": 0.8347735596053188,
+    "Cardiomegaly": 0.8885385011069872
+   }
+  },
+  "r18_seed1": {
+   "val": {
+    "Pneumonia": 0.6886,
+    "Pneumothorax": 0.8318,
+    "Cardiomegaly": 0.9283
+   },
+   "test": {
+    "Pneumonia": 0.6551750984241699,
+    "Pneumothorax": 0.8451820753065953,
+    "Cardiomegaly": 0.888795410475838
+   }
+  },
+  "r18_seed2": {
+   "val": {
+    "Pneumonia": 0.7161,
+    "Pneumothorax": 0.8396,
+    "Cardiomegaly": 0.9148
+   },
+   "test": {
+    "Pneumonia": 0.6619022280936742,
+    "Pneumothorax": 0.8112319420125128,
+    "Cardiomegaly": 0.8779559594945155
+   }
+  }
+ },
+ "paired_dn_minus_r18": {
+  "Pneumonia": {
+   "diff": 0.028141199783705995,
+   "ci95": [
+    0.009036256123804575,
+    0.048044340407014274
+   ],
+   "share_better": 0.999
+  },
+  "Pneumothorax": {
+   "diff": 0.0027365234622213075,
+   "ci95": [
+    -0.008105754526952284,
+    0.012718383935273421
+   ],
+   "share_better": 0.706
+  },
+  "Cardiomegaly": {
+   "diff": 0.0018292206412491296,
+   "ci95": [
+    -0.005346275855590341,
+    0.009448227638915827
+   ],
+   "share_better": 0.689
+  }
+ }
+}

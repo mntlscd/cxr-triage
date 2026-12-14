@@ -57,6 +57,22 @@ class CXRDataset(Dataset):
         self.rows = meta.index.to_numpy()
         self.y = meta[FINDINGS].to_numpy(np.float32)
         self.cache, self.train, self.size = cache, train, size
+        self.path = cache.filename if isinstance(cache, np.memmap) else None
+        self.rng = np.random.default_rng()
+
+    def __getstate__(self):
+        # DataLoader workers on Windows receive the dataset by pickling: send the memmap path, not
+        # the 7 GB array, and let each worker make its own random generator (else all crop alike).
+        s = self.__dict__.copy()
+        if self.path is not None:
+            s["cache"] = None
+        s["rng"] = None
+        return s
+
+    def __setstate__(self, s):
+        self.__dict__.update(s)
+        if self.cache is None:
+            self.cache = np.load(self.path, mmap_mode="r")
         self.rng = np.random.default_rng()
 
     def __len__(self):

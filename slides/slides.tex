@@ -1,0 +1,150 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{../results/}}
+
+\title{Chest X-Ray Finding Detection for Worklist Prioritisation}
+\subtitle{ECE 6210 Machine Intelligence, Fall 2026, Final Project}
+\author{Emil Abasov \and Zakir Hasanov}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Problem}
+\begin{itemize}
+\item Chest X-rays are read in arrival order; a pneumothorax can wait behind many normal studies.
+\item Our model scores each image for \textbf{pneumonia}, \textbf{pneumothorax}, \textbf{cardiomegaly} and reorders the queue.
+\item Every image is still read by a clinician: the model changes only the \emph{order}.
+\item Questions: how much earlier are positives reached? At what false-alarm cost? Does it run on a CPU?
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Data: NIH ChestX-ray14}
+\begin{columns}
+\column{0.5\textwidth}
+\small
+\begin{itemize}
+\item 112{,}120 frontal X-rays, 30{,}805 patients, labels text-mined from reports (noisy).
+\item Multi-label: one image can have several findings.
+\item Positives are rare: ``always negative'' is $\approx$98\% accurate on pneumonia and useless $\Rightarrow$ no accuracy.
+\item Official test list is more positive-rich than train/val (pneumothorax 10.4\% vs 3.1\%).
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{fig_data_counts.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Validation design: split by patient}
+\begin{itemize}
+\item Up to 184 images per patient; follow-ups look alike $\Rightarrow$ image-level split leaks.
+\item Test = official \texttt{test\_list.txt} (checked: no shared patients). Train/val split \emph{by patient}, 12.5\% val, fixed seed.
+\item All choices (logistic $C$, CNN epoch, thresholds) on validation only. Test scored \textbf{once}.
+\item Metrics: ROC-AUC, PR-AUC with patient-bootstrap 95\% CI; sensitivity and false-alarm rate at a validation-chosen threshold.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Models}
+\begin{itemize}
+\item Trivial: always negative; random ranking.
+\item Course baseline: logistic regression on 32$\times$32 pooled pixels, $\ell_2$, $C$ chosen on val.
+\item CNNs: ResNet18 and DenseNet121, ImageNet-pretrained, 3 sigmoid outputs, BCE loss (findings are not exclusive $\Rightarrow$ no softmax).
+\item AdamW, one-cycle LR, 8 epochs, random crops + brightness/contrast jitter; \textbf{no horizontal flip} (heart side matters).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Overfitting control}
+\begin{columns}
+\column{0.62\textwidth}
+\includegraphics[width=\linewidth]{fig_learning_curves.png}
+\column{0.38\textwidth}\small
+\textbf{Measures:} patient split, early stopping on val, weight decay, augmentation, ImageNet transfer, test scored once.\\[4pt]
+\textbf{Evidence:} after epoch 4 train loss keeps falling (0.070$\to$0.051) while val loss rises (0.075$\to$0.082) $\Rightarrow$ variance; kept epoch 4.\\[4pt]
+DenseNet121 overfits harder; random init has no gap yet but ends lower (val 0.786 vs 0.818).
+\end{columns}
+\end{frame}
+
+\begin{frame}{Results on the test list}
+\small
+\begin{tabular}{llccc}\toprule
+Model & Finding & ROC-AUC [95\% CI] & Sens. & False alarms\\\midrule
+LogReg & Pneumothorax & 0.610 [0.584, 0.634] & 0.860 & 0.781\\
+       & Cardiomegaly & 0.736 [0.711, 0.759] & 0.820 & 0.508\\\midrule
+ResNet18 & Pneumonia & 0.638 [0.612, 0.663] & 0.868 & 0.739\\
+         & Pneumothorax & 0.835 [0.817, 0.853] & 0.895 & 0.419\\
+         & Cardiomegaly & 0.889 [0.872, 0.903] & 0.769 & 0.170\\\midrule
+DenseNet121 & Pneumonia & 0.667 [0.642, 0.694] & 0.865 & 0.698\\
+            & Pneumothorax & 0.838 [0.817, 0.856] & 0.916 & 0.491\\
+            & Cardiomegaly & 0.890 [0.873, 0.905] & 0.746 & 0.138\\\bottomrule
+\end{tabular}\\[6pt]
+Paired bootstrap DenseNet121 $-$ ResNet18: pneumonia $+0.028$ [$+0.009$, $+0.048$]; others $\approx 0$. Pneumonia is not usable.
+\end{frame}
+
+\begin{frame}{Operating point and worklist}
+\includegraphics[width=\linewidth]{fig_worklist_test.png}\\
+\small Top 20\% of the DenseNet121-sorted list holds 64\% of pneumothorax and 80\% of cardiomegaly images (arrival order: 20\%).
+Thresholds fixed on val (sens.\ 0.80) gave 0.87--0.92 on test for pneumonia/pneumothorax but 0.75--0.77 for cardiomegaly.
+\end{frame}
+
+\begin{frame}{Calibration}
+\begin{columns}
+\column{0.6\textwidth}
+\includegraphics[width=\linewidth]{fig_calibration.png}
+\column{0.4\textwidth}\small
+Validation: close to the diagonal (DenseNet121 Brier 0.010 / 0.023 / 0.018).\\[4pt]
+Test: positives 1.8--4$\times$ more frequent $\Rightarrow$ model under-predicts (Brier 0.021 / 0.083 / 0.033).\\[4pt]
+Ranking is unaffected; probabilities need recalibration per site.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Experiments}
+\begin{columns}
+\column{0.45\textwidth}
+\includegraphics[width=\linewidth]{fig_datasize.png}
+\column{0.55\textwidth}\small
+\begin{itemize}
+\item Data size: 10/25/50/100\% of patients $\Rightarrow$ val 0.738 / 0.768 / 0.799 / 0.818, not flat yet.
+\item ImageNet vs random init: test mean 0.787 vs 0.757.
+\item Seeds (3): test sd 0.006--0.017 $\Rightarrow$ gaps $<$0.02 are noise.
+\item Leakage (image split): \textbf{no} inflation seen (+0.008 vs +0.030). Negative result, reported as is.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Compute, memory, latency}
+\begin{tabular}{lcccc}\toprule
+Model & Params & CPU 1 image & CPU 1 thread & GPU fp16 b64\\\midrule
+ResNet18 & 11.2\,M & 29.2 ms & 112.5 ms & 3{,}105 img/s\\
+DenseNet121 & 7.0\,M & 97.2 ms & 181.2 ms & 989 img/s\\\bottomrule
+\end{tabular}\\[8pt]
+\begin{itemize}
+\item Under 0.2 s per image on one CPU thread $\Rightarrow$ no GPU needed at inference.
+\item Training peak GPU memory 0.6 GB / 2.2 GB; 32 / 83 min wall time (laptop RTX 3060, with a temperature guard).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Limitations and next steps}
+\begin{itemize}
+\item Labels mined from report text (noisy); only 23\% of pneumonia images carry pneumonia alone.
+\item Pneumonia not usable (ROC-AUC $\leq$ 0.67).
+\item One dataset, one hospital; thresholds and calibration shift with the population.
+\item 256$\times$256 images; mostly single runs; random-init run not converged.
+\item Next: higher resolution, weighted loss for rare positives, label-noise-robust training, external test set.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{AI use disclosure}
+We used Claude (Anthropic) through Claude Code as a programming and writing assistant under our supervision:
+it wrote most of the code, ran the experiments on our laptop, and drafted the report and these slides.
+We defined the problem and evaluation design, reviewed code, outputs and text, and decided what to keep.
+Every number comes from the code in our repository.
+\end{frame}
+
+\end{document}

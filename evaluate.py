@@ -34,7 +34,7 @@ def cnn_test_pred(run, meta, cache):
         m.load_state_dict(ck["state"])
         m = m.cuda()
         te = meta[meta.split == "test"]
-        dl = DataLoader(CXRDataset(te, cache, train=False), batch_size=128, num_workers=4)
+        dl = DataLoader(CXRDataset(te, cache, train=False), batch_size=128, num_workers=0)   # 0: each Windows worker commits ~2.3 GB
         p, rows = predict(m, dl, "cuda")
         np.savez(f, p=p, rows=rows)
     return np.load(f)

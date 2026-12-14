@@ -1,0 +1,15 @@
+{
+ "features": "32x32 pixels, standardised",
+ "Pneumonia": {
+  "C": 0.0001,
+  "val_roc_auc": 0.6788
+ },
+ "Pneumothorax": {
+  "C": 0.01,
+  "val_roc_auc": 0.6189
+ },
+ "Cardiomegaly": {
+  "C": 0.001,
+  "val_roc_auc": 0.7741
+ }
+}

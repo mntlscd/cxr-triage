@@ -37,7 +37,12 @@ to grayscale. The positives are rare (Table~\ref{tab:data}, Figure~\ref{fig:data
 on pneumonia while missing every case, so accuracy is not used.
 
 \begin{table}[h]\centering\small
-%%DATATABLE%%
+\begin{tabular}{lrrrrr}\toprule
+Split & Images & Patients & Pneumonia & Pneumothorax & Cardiomegaly\\\midrule
+train & 75{,}658 & 24{,}507 & 769 (1.02\%) & 2{,}364 (3.12\%) & 1{,}459 (1.93\%)\\
+val   & 10{,}866 & 3{,}501  & 107 (0.98\%) & 273 (2.51\%)  & 248 (2.28\%)\\
+test  & 25{,}596 & 2{,}797  & 555 (2.17\%) & 2{,}665 (10.41\%) & 1{,}069 (4.18\%)\\\bottomrule
+\end{tabular}
 \caption{Patient-disjoint splits. Positive images per finding (and percentage of the split).}\label{tab:data}
 \end{table}
 \begin{figure}[h]\centering
@@ -57,7 +62,7 @@ The strength $C \in \{10^{-4},10^{-3},10^{-2},10^{-1}\}$ is chosen by validation
 3-output linear layer. Each output $z_k$ gives $p_k=\sigma(z_k)$, trained with the sum of binary cross-entropies
 $\mathcal{L}=-\frac{1}{3}\sum_{k}\left[y_k\log p_k+(1-y_k)\log(1-p_k)\right]$ (the three findings are not exclusive, so
 a softmax would be wrong). The grayscale image is repeated on 3 channels and normalised with ImageNet statistics.
-Training: AdamW (learning rate %%LR%%, weight decay $10^{-4}$, one-cycle schedule), batch 32, %%EPOCHS%% epochs, mixed precision,
+Training: AdamW (peak learning rate $3\times10^{-4}$, weight decay $10^{-4}$, one-cycle schedule), batch 32, 8 epochs, mixed precision,
 random 224$\times$224 crops of the 256$\times$256 image and $\pm10\%$ brightness/contrast jitter.
 We do not flip images horizontally: a flip moves the heart to the right side of the chest, which matters for cardiomegaly.
 The checkpoint with the best mean validation ROC-AUC is kept.
@@ -76,14 +81,108 @@ sensitivity, false-alarm rate and precision at that fixed threshold. The test li
 (pneumothorax 10.4\% vs 3.1\%), so precision and PR-AUC on test are not comparable to validation values, while sensitivity
 and false-alarm rate do not depend on prevalence.
 
-\section{Results}
-%%RESULTS%%
+\section{Results on the test list}
+Table~\ref{tab:test} gives the test results (25{,}596 images, 2{,}797 patients, scored once).
+Both CNNs beat the pixel-level logistic regression by a wide margin on pneumothorax (0.84 vs 0.61) and cardiomegaly
+(0.89 vs 0.74). Pneumonia is the weak finding for every model (ROC-AUC 0.60--0.67): to keep 87\% of pneumonia cases above the
+threshold the CNNs flag 70--74\% of all images, which is of little use for reordering a queue.
+A paired patient bootstrap of the difference (same resamples for both models) shows DenseNet121 better than ResNet18 on pneumonia
+($+0.028$, 95\% CI $[+0.009, +0.048]$) and no measurable difference on pneumothorax ($+0.003$ $[-0.008, +0.013]$) or
+cardiomegaly ($+0.002$ $[-0.005, +0.009]$).
+
+\begin{table}[h]\centering\small
+\begin{tabular}{llcccc}\toprule
+Model & Finding & ROC-AUC [95\% CI] & PR-AUC & Sensitivity & False-alarm rate\\\midrule
+Log.\ regression & Pneumonia    & 0.595 [0.568, 0.621] & 0.028 & 0.856 & 0.749\\
+                 & Pneumothorax & 0.610 [0.584, 0.634] & 0.163 & 0.860 & 0.781\\
+                 & Cardiomegaly & 0.736 [0.711, 0.759] & 0.121 & 0.820 & 0.508\\\midrule
+ResNet18         & Pneumonia    & 0.638 [0.612, 0.663] & 0.035 & 0.868 & 0.739\\
+                 & Pneumothorax & 0.835 [0.817, 0.853] & 0.382 & 0.895 & 0.419\\
+                 & Cardiomegaly & 0.889 [0.872, 0.903] & 0.331 & 0.769 & 0.170\\\midrule
+DenseNet121      & Pneumonia    & 0.667 [0.642, 0.694] & 0.041 & 0.865 & 0.698\\
+                 & Pneumothorax & 0.838 [0.817, 0.856] & 0.392 & 0.916 & 0.491\\
+                 & Cardiomegaly & 0.890 [0.873, 0.905] & 0.341 & 0.746 & 0.138\\\bottomrule
+\end{tabular}
+\caption{Test list. Sensitivity and false-alarm rate at the per-finding threshold fixed on validation (sensitivity $\geq 0.80$ there).
+Test prevalence: pneumonia 0.022, pneumothorax 0.104, cardiomegaly 0.042 (the PR-AUC of a random ranking).}\label{tab:test}
+\end{table}
+
+\textbf{Worklist.} Figure~\ref{fig:worklist} sorts the test list by the model score. Reading the top 20\% of the
+DenseNet121-sorted list reaches 64\% of pneumothorax and 80\% of cardiomegaly images (38\% of pneumonia), against 20\% in arrival order.
+One shared queue sorted by the largest of the three scores reaches 47\% of the images with any of the three findings in its
+first 20\% (prevalence 16.4\%).
+
+\textbf{Thresholds.} The thresholds were fixed on validation for sensitivity 0.80. On test they gave 0.87--0.92 for pneumonia and
+pneumothorax but only 0.75--0.77 for cardiomegaly: an operating point does not transfer exactly to a new patient population, and
+validation holds only 107 pneumonia and 248 cardiomegaly positives. A deployment would re-check the threshold on local data.
+
+\textbf{Calibration.} On validation the CNN probabilities lie close to the diagonal of the reliability diagram
+(Brier 0.010 / 0.023 / 0.018 for DenseNet121). On test the observed positive rate is above the predicted probability in almost every bin
+(Brier 0.021 / 0.083 / 0.033) because positives are 1.8--4 times more frequent there than in validation. The ranking (ROC-AUC, worklist) is not
+affected by this shift; probabilities shown to a reader would need recalibration on the target population.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{../results/fig_worklist_test.png}
+\caption{Test worklist: share of positive images found against share of the list read, list sorted by model score.
+Dotted: arrival order.}\label{fig:worklist}
+\end{figure}
+
+\section{Generalisation and overfitting control}
+\textbf{What we did.} (1) Patient-disjoint splits, so no patient's images are in two splits.
+(2) Early stopping: the epoch with the best validation mean ROC-AUC is kept. (3) $\ell_2$ regularisation: weight decay in AdamW and the $C$ search
+for logistic regression. (4) Data augmentation (crops, intensity jitter). (5) Transfer learning from ImageNet, which starts the
+network from general image features instead of fitting 11\,M parameters from 769 pneumonia positives.
+(6) All choices on validation; the test list was scored once, after the choices were fixed.
+
+\textbf{Evidence.} The learning curves (Figure~\ref{fig:curves}) show the classic variance pattern: after epoch 4 the loss on a fixed
+training subset keeps falling (ResNet18 0.0695 $\to$ 0.0512) while the validation loss rises (0.0749 $\to$ 0.0816), and the training mean
+ROC-AUC climbs to 0.937 while validation stays near 0.82. Without early stopping the final epoch would be kept and would be worse.
+DenseNet121 overfits harder (training loss 0.042 at epoch 8, validation 0.085). In contrast, the network trained from random
+initialisation has no gap yet (best epoch is the last one) and ends lower: validation mean 0.786 vs 0.818, test 0.757 vs 0.787.
+More data helps steadily (Figure~\ref{fig:curves}, right): 10/25/50/100\% of training patients give validation mean ROC-AUC
+0.738 / 0.768 / 0.799 / 0.818, and the curve has not flattened. Three seeds of ResNet18 give test ROC-AUC
+0.652$\pm$0.012 (pneumonia), 0.830$\pm$0.017 (pneumothorax), 0.885$\pm$0.006 (cardiomegaly), so differences below about 0.02 between single runs are noise.
+Every model loses accuracy from validation to test (ResNet18 mean 0.818 $\to$ 0.787), mostly on pneumonia and cardiomegaly.
+
+\textbf{Leakage experiment (negative result).} We retrained ResNet18 with an image-level train/val split (patients shared).
+We expected the leaky validation estimate to be inflated. It was not: its validation estimate exceeded its test score by $+0.008$, against
+$+0.030$ for the patient split. With one run each and a seed standard deviation of about 0.01, this experiment does not show
+leakage inflation in our setting. We keep the patient split because it is the only design that measures performance on new patients.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.66\linewidth]{../results/fig_learning_curves.png}\hfill
+\includegraphics[width=0.33\linewidth]{../results/fig_datasize.png}
+\caption{Left: loss and mean ROC-AUC per epoch on a fixed 10{,}000-image training subset (no augmentation) and on validation;
+dotted line = kept epoch. Right: validation ROC-AUC against the share of training patients (ResNet18; dashed = training subset, at the kept epoch).}\label{fig:curves}
+\end{figure}
 
 \section{Computation, memory and latency}
-%%COMPUTE%%
+Measured on the laptop used for the project (Intel Core i7 laptop CPU, 14 PyTorch threads; RTX 3060 Laptop GPU, 6 GB), images at 224$\times$224:
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+Model & Params & Weights & CPU, 1 image & CPU, 1 thread & GPU, 1 image & GPU, fp16 batch 64\\\midrule
+ResNet18 & 11.2\,M & 44.8 MB & 29.2 ms & 112.5 ms & 3.9 ms & 3{,}105 img/s\\
+DenseNet121 & 7.0\,M & 28.4 MB & 97.2 ms & 181.2 ms & 31.3 ms & 989 img/s\\\bottomrule
+\end{tabular}\end{center}
+Latencies are medians (CPU: 50 runs after 10 warm-up runs). Even on one CPU thread both models score an image in under 0.2 s, far below the
+time a reader spends on it, so the aid needs no GPU at inference. DenseNet121 has fewer parameters but more layers and
+feature-map concatenations, so it is 3$\times$ slower on CPU. Training (8 epochs, batch 32, mixed precision) used at most 0.6 GB
+(ResNet18) and 2.2 GB (DenseNet121) of GPU memory; the GPU compute time was 101 s and 368 s per epoch. A temperature guard that
+pauses training above 80\,\textdegree C stretched the full runs to 32 and 83 minutes of wall time.
 
 \section{Limitations and next steps}
-%%LIMITS%%
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Labels.} The labels are mined from report text, not read from the images, so part of the error we measure is label error.
+      Pneumonia in particular is mostly labelled together with other opacities: of the 1{,}431 pneumonia images, 42\% also carry infiltration and 24\% edema, and only 23\% carry pneumonia alone.
+\item \textbf{Pneumonia is not usable} at this level (test ROC-AUC 0.67 at best); we would not deploy it.
+\item \textbf{One dataset, one hospital.} We have no external test set, and the val-to-test drop and the threshold shift show that
+      performance moves with the population. A new site needs its own check of the threshold and of calibration.
+\item \textbf{Resolution.} Images were reduced to 256$\times$256 to fit disk and time; fine signs (thin pleural line of a pneumothorax)
+      may need higher resolution.
+\item \textbf{Single runs.} Most experiments are one run; the seed spread (sd up to 0.017) bounds what they can show. The random-initialisation
+      run was still improving at epoch 8, so its gap to ImageNet is measured at equal training time, not at convergence.
+\item \textbf{Next:} higher resolution, a loss weighted for rare positives, label-noise-robust training, and an external test set.
+\end{itemize}
 
 \section*{Contributions}
 Both team members worked jointly on all parts of the project: problem definition, data pipeline, models, experiments, report and presentation.
@@ -98,6 +197,10 @@ Both team members worked jointly on all parts of the project: problem definition
 \end{enumerate}
 
 \section*{AI use disclosure}
-%%AI%%
+We used Claude (Anthropic), through the Claude Code command-line tool, as a programming and writing assistant under our
+supervision. It wrote most of the code in the repository (data download and caching, training, evaluation, experiments, figures),
+ran the experiments on our laptop, and drafted this report and the slides. We defined the problem and the evaluation design,
+reviewed the code, the outputs and the text, and decided what to keep. Every number in this report is produced by the code in
+the repository (\texttt{results/*.md}, \texttt{results/*.json}); none was typed in by hand from another source.
 
 \end{document}
