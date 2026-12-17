@@ -3,7 +3,7 @@
 **ECE 6210 Machine Intelligence, Fall 2026, George Washington University: final project**
 **Team:** Emil Abasov · Zakir Hasanov
 
-**Recorded presentation:** _link to be added_
+**Recorded presentation:** <https://youtu.be/6MJBCqWgFOw>
 
 ## Summary
 
